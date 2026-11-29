@@ -245,7 +245,12 @@ button.btn { background: none; cursor: pointer; }
 }
 
 /* ---- Heroes ----------------------------------------------------------------------------------------------------- */
-.lineup { width: 100%; max-width: 52rem; margin: 0 auto var(--s-6); filter: drop-shadow(0 10px 14px rgba(30, 86, 128, .25)); }
+/* the six-hero picture is a full in-game scene (store kit v11), so it sits in a frame like the screenshots */
+.lineup { max-width: 52rem; margin: 0 auto var(--s-6); border-radius: var(--radius-lg); overflow: hidden; border: 4px solid var(--wood-dark);
+  background: var(--wood-dark); box-shadow: 0 5px 0 rgb(46, 27, 13), 0 24px 44px -22px rgba(30, 86, 128, .7); }
+.lineup img { display: block; width: 100%; height: auto; }
+/* phones: a 16:10 crop keeps the six heroes large (they stand in the middle 70% of the scene) */
+@media (max-width: 639px) { .lineup img { aspect-ratio: 16 / 10; object-fit: cover; object-position: 50% 80%; } }
 .hero-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-3); grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 640px) { .hero-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4); } }
 @media (min-width: 1000px) { .hero-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
@@ -302,13 +307,13 @@ dialog.lightbox button { position: absolute; top: 8px; right: 8px; width: 48px; 
 .cta-card { position: relative; display: grid; justify-items: center; border-radius: var(--radius-lg); background: var(--sky-deep);
   border: 3px solid rgb(18, 56, 86); box-shadow: 0 6px 0 rgb(18, 56, 86), 0 30px 60px -30px rgba(18, 56, 86, .9);
   background-image: radial-gradient(circle at 50% 0, rgba(112, 184, 236, .45), rgba(112, 184, 236, 0) 60%); }
-.cta-blom { width: 150px; margin-top: -4.5rem; }
+.cta-blom { width: 104px; margin-top: -4.5rem; }   /* Blom's in-game render is tall (921 x 1927) */
 .cta-blom img { width: 100%; filter: drop-shadow(0 10px 12px rgba(10, 30, 50, .45)); }
 .cta-copy { padding: var(--s-3) var(--s-4) var(--s-6); text-align: center; color: var(--cream); }
 @media (min-width: 760px) {
   .cta-copy .section-title { font-size: var(--t-3xl); }
-  .cta-card { grid-template-columns: 300px minmax(0, 1fr); justify-items: stretch; align-items: end; padding: 0 var(--s-7) 0 var(--s-5); }
-  .cta-blom { width: 260px; margin: -3rem 0 0; align-self: end; }
+  .cta-card { grid-template-columns: 240px minmax(0, 1fr); justify-items: stretch; align-items: end; padding: 0 var(--s-7) 0 var(--s-5); }
+  .cta-blom { width: 180px; margin: -3rem 0 var(--s-5); align-self: end; justify-self: center; }
   .cta-copy { padding: var(--s-7) 0; text-align: left; }
   .cta-copy .stores { justify-content: flex-start; }
 }

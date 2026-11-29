@@ -230,21 +230,27 @@ GOAL_ENUM = enum("Assets/_Project/Code/Data/LevelStarGoal.cs", "LevelStarGoal")
 
 
 def star_goal_text(goal, n):
+    """The game's own line for a star goal (LevelStarGoalText.Describe): its string key, the English plural form for n
+    (`_one` when n is 1, as PluralSuffix does for English), and n in its {0}. ReachScore writes n with thousands commas."""
     name = {v: k for k, v in GOAL_ENUM.items()}.get(goal)
     fn = src_star[src_star.index("class LevelStarGoalText"):]
     m = re.search(r"case LevelStarGoal\." + str(name) + r":\s*return ([^;]+);", fn)
-    if not m:
+    k = re.search(r'"(menu\.common\.star_goal_[a-z_]+)"', m.group(1)) if m else None
+    if not k:
         UNSOURCED.append(f"star goal text for {name}")
         return str(name)
-    expr = m.group(1)
-    k = re.search(r'GameText\.(?:Format|Get)\("([^"]+)"', expr)
-    if k:  # since the L10N audit (2026-11-06) the words are the string table's: menu.common.star_goal_*, {0} = the number
-        return T(k.group(1), f"{n:,}" if name == "ReachScore" else n)
-    expr = re.sub(r"\.ToString\([^)]*\)", "", expr)
-    parts = re.findall(r'"([^"]*)"|\b(n|amount)\b', expr)
-    out = ""
-    for lit, var in parts:
-        out += lit if lit else (f"{n:,}" if name == "ReachScore" else str(n))
+    key = k.group(1)
+    if "PluralSuffix" in m.group(1) and n == 1 and key + "_one" in S:
+        key += "_one"
+    return T(key, f"{n:,}" if name == "ReachScore" else str(n))
+
+
+def star_goals(a):
+    """Star goals 27 Nov 2026: each of a level's three stars is a goal (LevelConfig: starGoalOne, starGoalTwo, starGoal)."""
+    out = []
+    for g, amt in (("starGoalOne", "starGoalOneAmount"), ("starGoalTwo", "starGoalTwoAmount"), ("starGoal", "starGoalAmount")):
+        goal = field(a, g, 0)
+        out.append(star_goal_text(goal, field(a, amt, 0)) if goal else "–")
     return out
 
 
@@ -678,9 +684,8 @@ def levels_section():
     rows, cards = [], []
     for n, path, a in LEVELS:
         name = T(f"menu.worlds.level_1_{n}")
-        goal = field(a, "starGoal", 0)
-        amount = field(a, "starGoalAmount", 0)
-        star3 = star_goal_text(goal, amount) if goal else "–"
+        stars = star_goals(a)
+        star3 = " · ".join(stars)
         new = []
         for key in level_facts(n, a):
             if key not in seen_tiles:
@@ -722,7 +727,7 @@ def levels_section():
                      ", ".join(esc(s) for s in special) or "–"])
         cards.append(f"""<section class="wiki-level" id="level-{n}"><h3>Level {n}: {esc(name)}</h3>
 <ul>
-<li><strong>Stars:</strong> ★ Win · ★ Win without taking a hit · ★ {esc(star3)}</li>
+<li><strong>Stars:</strong> {" · ".join("★ " + esc(x) for x in stars)}</li>
 {f'<li><strong>Enemies:</strong> {esc(", ".join(foes))}</li>' if foes else ''}
 {f'<li><strong>Also here:</strong> {esc(", ".join(special))}</li>' if special else ''}
 {f'<li><strong>New here:</strong> {", ".join(new)}</li>' if new else ''}
@@ -732,7 +737,7 @@ def levels_section():
     tiers = f"""<p>Every level has four difficulties: Easy, Normal, Hard and Impossible. {esc(T('menu.main.tour_tier'))}
 {esc(T('menu.main.tour_stars'))}</p>"""
     body = f"""{tiers}
-{table(['#', 'Level', 'Where', 'Third star', 'Boss and specials'], rows)}
+{table(['#', 'Level', 'Where', 'Star goals', 'Boss and specials'], rows)}
 <h2 id="every-level">Level by level</h2>
 <p>"New here" lists what a level shows you for the first time: board tiles, power-ups and enemies.</p>
 <p>Each level has its map, seen from above with north at the top, drawn straight from the game's level data. Walls, gaps,
@@ -844,12 +849,12 @@ You start with {e('_startingEnergy')}. Watching an ad gives {e('_adEnergyReward'
 <p>{esc(T('menu.main.tour_coins'))} A first win of a level gives {e('_campaignFirstClearCoins')} coins, a replay {e('_campaignReplayCoins')},
 plus {e('_coinsPerStar')} for every star. Coins also pay for gear levels and hero stars.</p></section>
 <section class="wiki-card" id="gems"><h2>{ic('ui_top_icon_gem', 'gem')} Gems</h2>
-<p>{esc(T('menu.main.tour_gems'))} Achievements pay gems, and so does the daily login on some days.</p></section>
+<p>{esc(T('menu.main.tour_gems'))} Achievements pay gems, and so does the daily reward on some days.</p></section>
 <h2 id="daily">{esc(T('menu.daily.login_title'))}</h2>
 <p>{esc(T('menu.main.tour_daily'))}</p>
 {table(['Day', 'Reward'], rows)}"""
-    return wiki_page("currencies", "Energy, coins and gems", "The three things you collect and spend, and the 28-day login.",
-                     body, "Boombaland energy, coins and gems: how you earn them, what they cost, and the 28-day login rewards.")
+    return wiki_page("currencies", "Energy, coins and gems", "The three things you collect and spend, and the daily reward.",
+                     body, "Boombaland energy, coins and gems: how you earn them, what they cost, and the daily rewards.")
 
 
 def achievements_section():
@@ -931,14 +936,24 @@ def whatsnew_section():
         status = f"Boombaland is out on {build.STORE_NAMES[on]}. Coming soon to {build.STORE_NAMES[soon]}."
     else:
         status = "Coming soon: Boombaland is not in the App Store or on Google Play yet."
-    body = f"""<h2 id="v1-0">The first release</h2>
+    body = f"""<h2 id="v1-0-7">Version 1.0.7</h2>
+<ul>
+<li>A fresh look: bigger blasts, score popups and a new health and score bar.</li>
+<li>Three star goals in every level, such as &ldquo;Win in 120 seconds&rdquo; or &ldquo;Defeat with a bomb chain&rdquo;. See <a href="/wiki/levels/">Levels</a>.</li>
+<li>Living arenas: trees sway, islands float, and each round has its own time of day.</li>
+<li>A new Home screen with a level carousel under a blue sky.</li>
+<li>Revive with full health, once per game, and a clearer defeat screen.</li>
+<li>Replays now show bosses, effects and sound.</li>
+<li>Many fixes: Daily Shop, buttons, popups and sign-in.</li>
+</ul>
+<h2 id="v1-0">The first release</h2>
 <p>{status}</p>
 <ul>
 <li>25 levels across Green Lands and Castle Road, each in Easy, Normal, Hard and Impossible.</li>
 <li>Six heroes: Blom, Gusto, Frosta, Zappy, Ember and Banshee.</li>
 <li>Bosses and special enemies: {n('thorn_guard')}, {n('archer')}, {n('airship')}, {n('shellback')} and {n('cobblewatch')}.</li>
 <li>Gear, the Blacksmith, chests that show what they guarantee, and the Lucky Chest.</li>
-<li>Daily login, daily and weekly tasks, and achievements in Game Center and Google Play Games.</li>
+<li>Daily rewards, daily and weekly tasks, and achievements in Game Center and Google Play Games.</li>
 </ul>"""
     return wiki_page("whats-new", "What's new", "Patch notes, newest first.", body, "Boombaland patch notes and version history: what is in each release of the game, newest first.")
 

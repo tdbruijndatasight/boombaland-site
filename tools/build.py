@@ -19,7 +19,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 BW = os.environ.get("BOMBWORLD", "/Users/tomdebruijn/Dev/BombWorld")
 # The game branch the site's facts and names are read from. Point it at the branch that is (or will be) in the stores.
-REF = os.environ.get("REF", "origin/coordinator/release-107-1119")
+REF = os.environ.get("REF", "origin/coordinator/candidate-j-1126")
 _STRINGS = None
 
 
@@ -322,13 +322,13 @@ def store_buttons(cls=""):
 SHOTS = [  # the store images v8 (PO approved 20 Nov 2026): captions are the frames' own banners, alt says what is on screen.
     # No painted Grimdorn (PO 20 Nov 2026): he appears only as he is in the game (frames 3 and 8).
     ("shot1", "The six heroes", "Blom, Gusto, Frosta, Zappy, Ember and Banshee together under the Boombaland logo"),
-    ("shot2", "Drop. Run. BOOM! Outsmart every enemy", "Blom holds up a lit bomb next to a board full of crates"),
-    ("shot3", f"Fight epic bosses: beat {name('thorn_guard')} and his tricks", f"{name('thorn_guard')} on his forest arena, bombs falling around him"),
-    ("shot4", "Unlock unique heroes, each with their own power", "Zappy next to a board with conveyor belts"),
-    ("shot5", "Use powerful skills: Frosta's Frost Ring freezes the enemies around her", "Frosta next to a board where her Frost Ring has frozen the enemies"),
-    ("shot6", "Explore evolving levels: conveyor belts carry you, your bombs and crates", "Gusto next to a level full of conveyor belts and crates"),
+    ("shot2", "Drop. Run. BOOM! Outsmart every enemy", "Blom holds up a lit bomb; on the board he has run clear while his blast hits an enemy and breaks crates"),
+    ("shot3", f"Fight epic bosses: beat {name('thorn_guard')} and his tricks", f"{name('thorn_guard')} up close on his arena, as he looks in the game"),
+    ("shot4", "Unlock unique heroes, each with their own power", "Zappy next to a board where her storm cloud strikes an enemy on a conveyor belt"),
+    ("shot5", "Use powerful skills: Frosta casts her Frost Ring", "Frosta next to a board where she casts her Frost Ring, ice shards all around her"),
+    ("shot6", "Explore evolving levels: conveyor belts carry you, your bombs and crates", "Gusto next to a level full of conveyor belts and crates, a chain blast beside him"),
     ("shot7", "Solve complex puzzles: push the block into the gap to cross", "Banshee next to a castle puzzle with push blocks and a gap"),
-    ("shot8", f"Claim the throne: fight your way to {name('thorn_guard')}'s throne", "Ember next to a castle board with towers and guards"),
+    ("shot8", f"Claim the throne: fight your way to {name('thorn_guard')}'s throne", "Ember next to a castle board, her burning trail behind her and the throne gate at the top"),
 ]
 # The home gallery shows six of the eight (its layout); the press kit shows all eight. v8 frames 3 and 8 carry the game's
 # current boss name, so they may be unhidden at any time.
@@ -582,7 +582,7 @@ blasts, break crates, grab power-ups and outsmart enemies on grid boards, with b
 <h2 class="section-title" id="heroes-title">Six heroes, six skills</h2>
 <p class="lede">Every hero drops bombs. Each one has a skill of their own. Star up every hero and make each skill stronger.</p>
 </div>
-{pic("heroes", [480, 800, 1440], "(min-width: 900px) 52rem, 92vw", "The six heroes side by side: " + ", ".join(hero_names()[:-1]) + " and " + hero_names()[-1], 480, 800, 367, ext="png", cls="lineup")}
+<figure class="lineup">{pic("heroes", [480, 800, 1440], "(min-width: 900px) 52rem, 92vw", "The six heroes together on the lawn at home, as they look in the game: " + ", ".join(hero_names()[:-1]) + " and " + hero_names()[-1], 800, 800, 368)}</figure>
 <ul class="hero-grid">
 {hero_cards()}
 </ul>
@@ -623,7 +623,7 @@ blasts, break crates, grab power-ups and outsmart enemies on grid boards, with b
 <section class="section cta" id="get" aria-labelledby="cta-title">
 <div class="wrap">
 <div class="cta-card">
-<div class="cta-blom">{pic("blom", [360, 720], "(min-width: 900px) 300px, 180px", "Blom, a cheerful sprout hero, holds up a lit bomb", 360, 360, 540, ext="png", cls="")}</div>
+<div class="cta-blom">{pic("blom", [360, 720], "(min-width: 760px) 180px, 104px", "Blom, a cheerful sprout hero with a green scarf, as he is in the game", 360, 360, 754, ext="png", cls="")}</div>
 <div class="cta-copy">
 <h2 class="section-title" id="cta-title">{"Play Boombaland free" if live_stores() else "Coming soon"}</h2>
 <p>{"For iPhone, iPad and Android phones and tablets." if live_stores() else "For iPhone, iPad and Android phones and tablets. Free to play."}</p>
@@ -685,7 +685,7 @@ PRESS_FILES = [  # (file in assets/press, label, size, thumbnail)
     ("boombaland-key-art-heroes-2048x1000.jpg", "Key art: the six heroes", "2048 × 1000 JPEG", "/assets/img/key-art-1024.jpg"),
     ("boombaland-castle-heroes-3840x1646.jpg", "The heroes at the castle", "3840 × 1646 JPEG", "/assets/img/press-castle-640.jpg"),
     ("boombaland-castle-logo-1920x1080.jpg", "Castle island with logo", "1920 × 1080 JPEG", "/assets/img/og-image-1200x630.jpg"),
-    ("boombaland-blom-1024x1536.png", "Blom, the first hero", "1024 × 1536 PNG, transparent", "/assets/img/blom-360.png"),
+    ("boombaland-blom-921x1927.png", "Blom, the first hero", "921 × 1927 PNG, transparent", "/assets/img/blom-360.png"),
 ]
 PRESS_ZIP = "boombaland-press-kit.zip"
 

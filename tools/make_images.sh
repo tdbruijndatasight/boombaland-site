@@ -8,6 +8,12 @@ ICON=$RA/app_icon_2026-11-01/BlomBomb_1024.png   # = Assets/_Project/Art/AppIcon
 # opaque: AVIF + JPEG fallback
 op(){ sips --resampleWidth "$3" -s format avif -s formatOptions 55 "$1" --out "$I/$2-$3.avif" >/dev/null
       sips --resampleWidth "$3" -s format jpeg -s formatOptions 62 "$1" --out "$I/$2-$3.jpg" >/dev/null; }
+# opaque at an exact size (w h, both even): sips --resampleWidth rounds the height, and an odd-height AVIF decodes blank in Chrome
+opz(){ sips -z "$4" "$3" -s format avif -s formatOptions 55 "$1" --out "$I/$2-$3.avif" >/dev/null
+       sips -z "$4" "$3" -s format jpeg -s formatOptions 62 "$1" --out "$I/$2-$3.jpg" >/dev/null; }
+# transparent at an exact size (w h, both even): AVIF + PNG fallback at the smallest width
+trz(){ sips -z "$4" "$3" -s format avif -s formatOptions 60 "$1" --out "$I/$2-$3.avif" >/dev/null
+       if [ "$3" -le 480 ]; then sips -z "$4" "$3" -s format png "$1" --out "$I/$2-$3.png" >/dev/null; fi; }
 # transparent: AVIF + PNG fallback
 tr(){ sips --resampleWidth "$3" -s format avif -s formatOptions 60 "$1" --out "$I/$2-$3.avif" >/dev/null
       # PNG fallback (browsers without AVIF) only at the smallest width, to keep the repo and page weight small
@@ -26,18 +32,25 @@ for x in 720 840 1080; do op "$SQ" hero-square $x; done; rm -f "$SQ"
 # The wordmark's master lives IN this repo, so a redrawn wordmark drops in by replacing this one file (IMAGE_NEEDS.md #7b).
 WORDMARK="$S/assets/src/boombaland_wordmark.png"   # g164 boombaland_bomb_inside_o_v2.png (PO approved 2 Nov, "this is perfect"), review_assets/logo_fix_2026-11-02/
 for x in 480 960; do tr "$WORDMARK" logo $x; done
-V8=$B/store_kit/v8_2026-11-20   # store v8 (PO approved 20 Nov 2026): no painted Grimdorn, Blom's current plain green scarf
-for x in 360 720; do tr $V8/masters/blom_standing_2048x3072_C2_R3_v1scarf.png blom $x; done
+# store kit v11 (28 Nov 2026; release 1.0.7, PO approved 29 Nov): every picture is an in-game render of the current models
+# (screens, the six-hero group render, the Blom render, the feature graphic); nothing painted, nothing carried from v8/v10
+V11=$B/store_kit/v11_2026-11-28
+# Blom: the in-game render, 921 x 1927 (taller than the old painted 2:3 cut-out)
+for wh in 360:754 720:1506; do trz $V11/masters/blom_render_v11.png blom ${wh%:*} ${wh#*:}; done
 # the bosses panel: Grimdorn as he is in the game, cut from store screenshot 3 (PO 20 Nov: no painted Grimdorn anywhere)
+# v11 frame 3 is the in-game boss cinematic: a 780x1040 portrait around his head and shoulders, scaled to 570x760
 BOSS=$(mktemp -t boss).png
-sips --cropToHeightWidth 760 570 --cropOffset 330 975 $V8/screens/play_en_03.png --out "$BOSS" >/dev/null
+sips --cropToHeightWidth 1040 780 --cropOffset 60 960 $V11/screens/play_en_03.png --out "$BOSS" >/dev/null
+sips -z 760 570 "$BOSS" >/dev/null
 for x in 360 570; do op "$BOSS" boss $x; done; rm -f "$BOSS"
-for x in 480 800 1440; do tr $V8/shared/six_hero_lineup_2400x1100_C3_R3_v1scarf.png heroes $x; done  # 1600 with alpha decodes blank in Chrome (sips AVIF)
+# the six heroes: v11's group render on the Home lawn (2868 x 1320, a full scene, no alpha): AVIF + JPEG at even heights
+for wh in 480:220 800:368 1440:662; do opz $V11/shared/six_hero_lineup_v11_group.png heroes ${wh%:*} ${wh#*:}; done
+rm -f "$I"/heroes-*.png   # the old transparent strip's PNG fallback
 tr $RA/approved_2026-10-30/C8_R1_green.png chest-badge 256
-for x in 1024 2048; do op $V8/masters/feature_graphic_2048x1000_v8_heroes.png key-art $x; done
+for x in 1024 2048; do op $V11/masters/feature_graphic_2048x1000_v11_heroes.png key-art $x; done
 i=0
-# the store images v8 (PO 4 Nov: "update the images used on the website as well"; v8 approved 20 Nov)
-for f in $V8/screens/play_en_0{1,2,3,4,5,6,7,8}.png; do
+# the store images (PO 4 Nov: "update the images used on the website as well"); v11 = the 1.0.7 look, 28 Nov
+for f in $V11/screens/play_en_0{1,2,3,4,5,6,7,8}.png; do
   i=$((i+1)); for x in 640 960 1280; do op "$f" shot$i $x; done
 done
 # the trailer's click-to-play poster is shot1 (TRAILER_POSTER in build.py). The old YouTube-thumbnail poster (painted
@@ -54,3 +67,6 @@ ffmpeg -loglevel error -y -i $RA/endcard_redo_2026-10-29/C7_R8.png -vf "scale=12
 sips -s format jpeg -s formatOptions 88 $RA/endcard_redo_2026-10-29/C7_R8.png --out "$P/boombaland-castle-logo-1920x1080.jpg" >/dev/null
 cp "$WORDMARK" "$P/boombaland-logo.png"
 "$S/tools/make_press_images.sh"
+# every AVIF must have an even pixel height (an odd one decodes blank in Chrome)
+bad=0; for f in "$I"/*.avif; do h=$(sips -g pixelHeight "$f" | awk '/pixelHeight/{print $2}')
+  if [ $((h % 2)) -ne 0 ]; then echo "odd AVIF height $h: $f" >&2; bad=1; fi; done; [ $bad -eq 0 ]
