@@ -699,7 +699,7 @@ def press_status():
 def press_blurb():
     """The PO-approved fact sheet text (marketing/community_kit_2026-11-21.md, approved 22 Nov 2026), kept true: the friends
     room is still in testing, so its sentence is left out, and the status follows STORE_LINKS."""
-    return ("Boombaland is a bomb-arena game for iPhone and Android. Place bombs, break crates, trap the enemies and get out "
+    return ("Boombaland is a bomber arena game for iPhone and Android. Place bombs, break crates, trap the enemies and get out "
             "before the blast. Play through a campaign with castles and bosses. Free to play; ads can be removed. "
             f"{press_status()}.")
 
