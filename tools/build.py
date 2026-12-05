@@ -892,7 +892,36 @@ def not_found():
 </div>
 </main>
 """
-    page("/404.html", body, "Page not found · Boombaland", "This page could not be found.", noindex=True)
+    # Multiplayer invites: /join/CODE is no file, so GitHub Pages serves this page; assets/join.js sends it to /join/?code=.
+    page("/404.html", body, "Page not found · Boombaland", "This page could not be found.", noindex=True,
+         extra_script="/assets/join.js")
+
+
+def join_page():
+    """Multiplayer invites (https://www.boombaland.com/join/CODE): with the game installed the link opens it (iOS associated
+    domains and Android App Links, /.well-known/); without it this page shows the room code, an Open button for the game's
+    own boombaland://join/ link, and the store links. noindex: a code is a private room, not a page to find."""
+    links = store_links()
+    stores = "".join(f'<li><a href="{html.escape(links[k])}" rel="noopener">Get Boombaland on {STORE_NAMES[k]}</a></li>'
+                     for k in live_stores())
+    body = f"""<main id="main" class="page">
+<div class="wrap prose center">
+<h1>Join your friend's room</h1>
+<div id="join-with-code" hidden>
+<p>Your room code is <strong id="join-code" class="join-code"></strong></p>
+<p><a id="join-open" class="btn" href="/#get">Open Boombaland</a></p>
+<p>Nothing happened? Open the game, tap <strong>Multiplayer</strong>, then <strong>Play with friends</strong> and
+<strong>Join</strong>, and type the code.</p>
+</div>
+<p id="join-no-code">Ask your friend for the room code. Then open the game, tap <strong>Multiplayer</strong>, then
+<strong>Play with friends</strong> and <strong>Join</strong>, and type the code.</p>
+<p>Don't have the game yet?</p>
+<ul class="nav">{stores}</ul>
+</div>
+</main>
+"""
+    page("/join/", body, "Join a friend's room · Boombaland", "Open Boombaland and join your friend's room.", noindex=True,
+         extra_script="/assets/join.js")
 
 
 LEGAL = {
@@ -981,6 +1010,7 @@ if __name__ == "__main__":
     press()
     development()
     not_found()
+    join_page()
     port_legal()
     sync_footer()
     llms_txt()
