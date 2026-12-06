@@ -18,7 +18,7 @@ python3 -m http.server 8080      # preview at http://127.0.0.1:8080/
 ```
 
 Both build scripts read the game repo (`BOMBWORLD`, default `~/Dev/BombWorld`) at one git ref, `REF` in
-`tools/build.py` (now `origin/coordinator/release-107-1119`). Every player-visible name and number comes from there:
+`tools/build.py` (now `origin/coordinator/candidate-111-1205`, the 1.0.11 release). Every player-visible name and number comes from there:
 hero, boss and enemy names from `MenuStringsEn.cs`, numbers from the balance and level assets.
 
 ## How a game change reaches the site (PO rule: game changes flow to the website)

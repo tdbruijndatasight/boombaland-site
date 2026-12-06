@@ -7,6 +7,7 @@ Sources (all read with `git show <REF>:<path>` from the BombWorld repo; nothing 
   Assets/_Project/Code/Menu/Data/Economy/SO_ProgressionCatalog.asset  heroes (unlock, stars), gear, chests, keys, Lucky Chest
   Assets/_Project/Code/Menu/Data/Economy/SO_EconomyCatalog.asset      energy, coins, gems, daily login ladder
   Assets/_Project/Resources/SO_Achievements_Default.asset             achievements
+  Assets/_Project/Resources/SO_CosmeticCatalog.asset                 the chests' avatar-frame pool (their stated % chance)
   Assets/_Project/ScriptableObjects/Campaign/SO_Campaign_Default.asset level order (by GUID -> .meta -> level asset)
   Assets/_Project/ScriptableObjects/Levels|CastleRoad/SO_Level_*.asset per-level goals, enemies, bosses, pickups, mechanics
   Assets/_Project/Code/Game/LevelStarTracker.cs                       the star-goal wording (hard-coded in C#)
@@ -218,7 +219,9 @@ for p in ls("Assets/_Project/ScriptableObjects/Levels") + ls("Assets/_Project/Sc
         g = re.search(r"guid: ([0-9a-f]{32})", show(p)).group(1)
         level_paths[g] = p[:-5]
 LEVELS = []
-for i, g in enumerate(guids, 1):
+# Levels 26-50 (World 2) are in the game's files but not released: the wiki shows the released campaign only.
+RELEASED_LEVELS = 25
+for i, g in enumerate(guids[:RELEASED_LEVELS], 1):
     if g not in level_paths:
         UNSOURCED.append(f"level {i}: GUID {g} has no level asset")
         continue
@@ -587,10 +590,20 @@ one bomb can start a chain.</p>
                      "Every Boombaland power-up and power-down with its effect and the level it first drops on.", clip="powerups")
 
 
+VERSION_NEW_GEAR = "1.0.11"  # the release that brought the Armor slot, Epic II / III and merge 4 (gear pace 1204)
+
+
 def gear_section():
-    caps = packed(raw(PROG, "_gearLevelCaps"))
+    caps = packed(raw(PROG, "_gearLevelCaps"))  # Common .. Legendary
+    epic_caps = packed(raw(PROG, "_epicTierCaps"))  # Epic II, Epic III
+    steps = packed(raw(PROG, "_epicStepInputs"))  # identical plain Epics on top: Epic -> II, II -> III, III -> Legendary
+    merge = field(PROG, "_mergeInputs")
+    any_look = field(PROG, "_anyLookMergeMaxRarity")
+    coins = packed(raw(PROG, "_gearLevelCoins"))  # entry i: the coins for Lv i + 2
+    leaves = packed(raw(PROG, "_gearLevelLeaves"))
     specials = blocks(PROG, "_gearSpecials", "_slot")
-    slots = {1: "boots", 2: "gloves", 3: "helmet"}
+    slots = {1: "boots", 2: "gloves", 3: "helmet", 4: "armor"}  # GearSlot (ProgressionCatalog.cs)
+    R = lambda r: T("menu.gear.rarity_" + r)  # noqa: E731
     rows = []
     for sp in specials:
         name = SPECIAL[sp["_special"]]
@@ -609,26 +622,173 @@ def gear_section():
                  else secs(field(PROG, "_earlyBirdCpuWaitTicks")) if name == "EarlyBird" else "")
         text = T(f"menu.gear.special_{key}", "X", "", extra).replace(" X", "").replace("X ", "").strip()
         look = sp["_look"]
-        ic = icon(f"Assets/_Project/Art/UI/Gear/ui_gear_{look}_legendary.png", "gear-" + look, 64, "")
-        rows.append([ic, f"<strong>{esc(T('menu.gear.look_' + look))}</strong><br>{esc(T('menu.gear.slot_' + slots[sp['_slot']]))}",
+        slot = slots[sp["_slot"]]
+        # The Armor icons in the game are placeholders until the real art lands: no picture rather than a placeholder.
+        ic = "" if slot == "armor" else icon(f"Assets/_Project/Art/UI/Gear/ui_gear_{look}_legendary.png", "gear-" + look, 64, "")
+        rows.append([ic, f"<strong>{esc(T('menu.gear.look_' + look))}</strong><br>{esc(T('menu.gear.slot_' + slot))}",
                      esc(text.rstrip(':').strip())] + [esc(fmt(v)) for v in vals])
-    rar = [esc(T("menu.gear.rarity_" + r)) for r in RARITIES]
-    body = f"""<p>{esc(T('menu.main.hint_gear', field(PROG, '_mergeInputs')))}</p>
-<h2 id="rarities">Rarities and level caps</h2>
+    rar = [esc(R(r)) for r in RARITIES]
+
+    # What a slot's level gives (ProgressionCatalog.BonusesOf; worded as GearStatFormat words it).
+    sub = 1200  # Fixed.SubunitsPerTile: one subunit/tick is TPS / 1200 tiles a second
+    speed_step = f"{TPS / sub:.2f}"
+    boots = packed(raw(PROG, "_bootsSpeedLevels"))
+    g_num, g_den = field(PROG, "_glovesFuseTicksNumerator"), field(PROG, "_glovesFuseLevelsDenominator")
+    g_range, g_bombs = packed(raw(PROG, "_glovesRangeLevels")), packed(raw(PROG, "_glovesBombLevels"))
+    h1, hper = field(PROG, "_helmetRechargeTicksAtLevel1"), field(PROG, "_helmetRechargeTicksPerLevel")
+    armor = packed(raw(PROG, "_armorShieldLevels"))
+    top = caps[-1]
+    lv = lambda xs: ", ".join(f"Lv {x}" for x in xs)  # noqa: E731
+    first_fuse = next(L for L in range(1, top + 1) if L * g_num // g_den > 0)
+    slot_rows = [
+        [f"<strong>{esc(T('menu.gear.slot_helmet'))}</strong>",
+         f"A shield that absorbs 1 blast, then comes back after {secs(h1)} s at Lv 1.",
+         f"The shield comes back {secs(hper, 2)} s sooner each level: {secs(h1 - hper * (top - 1))} s at Lv {top}."],
+        [f"<strong>{esc(T('menu.gear.slot_armor'))}</strong> <span class=\"muted\">(new in {VERSION_NEW_GEAR})</span>",
+         "Shields at the start of a level. A starting shield absorbs a hit and stays until it does.",
+         " and ".join(f"+1 starting shield at Lv {x}" for x in armor) + f" ({len(armor)} at Lv {armor[-1]})."],
+        [f"<strong>{esc(T('menu.gear.slot_gloves'))}</strong>",
+         "Your bombs: a shorter fuse, more range, more bombs.",
+         f"The fuse gets a little shorter every {g_den // g_num} levels, from Lv {first_fuse}: "
+         f"{secs(top * g_num // g_den, 2)} s shorter at Lv {top}. +1 blast range at {lv(g_range)}. +1 bomb at {lv(g_bombs)}."],
+        [f"<strong>{esc(T('menu.gear.slot_boots'))}</strong>",
+         "Speed.",
+         f"+{speed_step} tiles a second at {lv(boots)} (+{TPS * len(boots) / sub:.2f} at Lv {boots[-1]})."],
+    ]
+
+    # The level-up cost table, levels with the same price grouped.
+    cost_rows, i = [], 0
+    while i < len(coins):
+        j = i
+        while j + 1 < len(coins) and coins[j + 1] == coins[i] and leaves[j + 1] == leaves[i]:
+            j += 1
+        span = f"Lv {i + 2}" if i == j else f"Lv {i + 2} to {j + 2}"
+        cost_rows.append([span, f"{coins[i]:,}", str(leaves[i])])
+        i = j + 1
+    cap_list = [(R("common"), caps[0]), (R("uncommon"), caps[1]), (R("rare"), caps[2]), (R("epic"), caps[3]),
+                (R("epic_2"), epic_caps[0]), (R("epic_3"), epic_caps[1]), (R("legendary"), caps[4])]
+    cap_rows = [[esc(n), f"Lv {c}", f"{sum(coins[:c - 1]):,}", f"{sum(leaves[:c - 1]):,}"] for n, c in cap_list]
+
+    # Merging: the forge's count per step (ProgressionCatalog.MergeInputsFor).
+    merge_rows = []
+    for k in range(3):
+        merge_rows.append([f"{esc(R(RARITIES[k]))} → {esc(R(RARITIES[k + 1]))}", str(merge),
+                           "any looks of one slot (the first piece you pick sets the look)" if k + 1 <= any_look
+                           else "identical: same slot, look and rarity"])
+    step_names = [(R("epic"), R("epic_2")), (R("epic_2"), R("epic_3")), (R("epic_3"), R("legendary"))]
+    for (a, b), n in zip(step_names, steps):
+        merge_rows.append([f"{esc(a)} → {esc(b)}", str(1 + n),
+                           f"the {esc(a)} piece + {n} identical {esc(R('epic'))} piece{'s' if n > 1 else ''} (same slot and look)"])
+    epics_per_legendary = 1 + sum(steps)
+    al = [esc(T('menu.gear.look_' + sp['_look'])) for sp in specials if sp['_slot'] == 4]
+    armor_looks = ", ".join(al[:-1]) + " and " + al[-1]
+    new_box = f"""<section class="wiki-card" id="new-in-{VERSION_NEW_GEAR.replace('.', '-')}">
+<p><strong>New in version {VERSION_NEW_GEAR}</strong> (rolling out to the App Store and Google Play now):</p>
+<ul>
+<li>A fourth gear slot: <a href="#armor">{esc(T('menu.gear.slot_armor'))}</a>, which gives you shields at the start of a level.</li>
+<li>Epic gear now grows through {esc(R('epic_2'))} and {esc(R('epic_3'))} to {esc(R('legendary'))}, and each step raises the level cap.</li>
+<li>Merging {esc(R('common'))}, {esc(R('uncommon'))} and {esc(R('rare'))} pieces takes {merge} pieces instead of 3.</li>
+<li>Boss levels, crates and keys hand out rarer gear less often. See <a href="#where-from">Where gear comes from</a>.</li>
+</ul>
+<p>Nobody loses gear or keys. If your gear held identical {esc(R('rare'))} pieces that made a merge at 3 pieces but not at
+{merge}, the game sends you one {esc(R('rare'))} key by mail, once.</p>
+</section>"""
+    body = f"""{new_box}
+<p>Wear gear on your hero to run faster, blast harder and stay safe. There are four slots:
+{esc(T('menu.gear.slot_helmet'))}, {esc(T('menu.gear.slot_armor'))}, {esc(T('menu.gear.slot_gloves'))} and
+{esc(T('menu.gear.slot_boots'))}. Each slot has three looks, and each look has its own special. A card's colour is its
+rarity.</p>
+<h2 id="slots">The four slots and what levels give</h2>
 <p>Gear levels belong to the slot, not to the piece: level up your Boots once and every pair you wear counts at that
 level, up to the cap of the piece's rarity.</p>
-{table(rar, [caps])}
+{table(['Slot', 'What it does', 'What levelling up adds'], slot_rows, 'stack')}
+<section id="armor">
+<h3>{esc(T('menu.gear.slot_armor'))}</h3>
+<p>{esc(T('menu.gear.slot_armor'))} is worn on the chest. Its looks are {armor_looks}.
+Its level gives you shields at the start of a level ({' and '.join(f'one at Lv {x}' for x in armor)}). Lv {armor[-1]} is above the
+plain {esc(R('epic'))} cap of Lv {caps[3]}, so the second shield takes an {esc(R('epic_3'))} or {esc(R('legendary'))} piece.
+Its specials are in the <a href="#specials">table below</a>: each one is a chance to start each round with something extra.
+{esc(T('menu.gear.slot_armor'))} gets its own Leaflets, like the other slots.</p>
+</section>
+<h2 id="level-up">Levelling up</h2>
+<p>Tap LEVEL UP on the Gear screen. Every level costs coins plus Leaflets of that slot (Helmet Leaflets for the Helmet,
+Armor Leaflets for Armor, and so on). A piece starts at Lv 1 and levels up to its rarity's cap.</p>
+<h3 id="caps">Level caps, and the total cost to reach them</h3>
+{table(['Rarity', 'Level cap', 'Coins from Lv 1', 'Leaflets from Lv 1'], cap_rows)}
+<h3 id="level-costs">The cost of each level</h3>
+{table(['Level', 'Coins', 'Leaflets of the slot'], cost_rows)}
+<h2 id="blacksmith">The Blacksmith: merging</h2>
+<p>Merge pieces of one slot into one piece of the next rarity. The first piece you pick is the one you get.
+{esc(R('legendary'))} is the top rarity and does not merge.</p>
+{table(['Merge', 'Pieces', 'Which pieces'], merge_rows)}
+<p>So one {esc(R('legendary'))} takes {epics_per_legendary} identical {esc(R('epic'))} pieces. {esc(R('epic_2'))} and {esc(R('epic_3'))}
+keep the {esc(R('epic'))} special; what they add is a higher level cap ({epic_caps[0]} and {epic_caps[1]}). The gear card shows
+I, II or III on an {esc(R('epic'))} piece. QUICK MERGE merges all the {esc(R("common"))} and {esc(R("uncommon"))} pieces you are not wearing at once.</p>
 <h2 id="specials">Specials</h2>
 <p>Every look has one special. A rarer piece has a stronger special.</p>
 {table(['', 'Piece', 'Special'] + rar, rows, 'icons stack')}
-<h2 id="blacksmith">The Blacksmith: merging</h2>
-<p>Merge {field(PROG, '_mergeInputs')} pieces into one piece of the next rarity. {', '.join(T('menu.gear.rarity_' + r) for r in RARITIES[:field(PROG, '_anyLookMergeMaxRarity')])}
-pieces: any {field(PROG, '_mergeInputs')} pieces of the same slot and rarity will do (the first one you pick sets the look). From
-{T('menu.gear.rarity_' + RARITIES[field(PROG, '_anyLookMergeMaxRarity')])} up, the {field(PROG, '_mergeInputs')} pieces must be
-identical (same slot, look and rarity). {T('menu.gear.rarity_legendary')}
-is the top rarity and does not merge.</p>"""
-    return wiki_page("gear", "Gear", "Boots, Gloves and a Helmet: three slots, nine looks, five rarities.", body,
-                     "Boombaland gear: rarities, level caps, every look's special, and merging at the Blacksmith.")
+{gear_sources()}"""
+    return wiki_page("gear", "Gear", "Helmet, Armor, Gloves and Boots: four slots, twelve looks, five rarities.", body,
+                     "Boombaland gear: the Armor slot, levels and costs, Epic II and III, merging, specials, and where gear comes from.")
+
+
+def gear_sources():
+    """Where gear comes from, and how to get Epic and Legendary (from the catalog; no number typed by hand)."""
+    R = lambda r: T("menu.gear.rarity_" + r)  # noqa: E731
+    bosses = blocks(PROG, "_bosses", "_hero")
+    slot_name = {0: "a piece of a random slot", 1: T("menu.gear.slot_boots"), 2: T("menu.gear.slot_gloves"),
+                 3: T("menu.gear.slot_helmet"), 4: T("menu.gear.slot_armor")}
+    boss_rows = []
+    for b in bosses:
+        piece = slot_name[b["_firstGearSlot"]]
+        if b["_firstGearSlot"]:
+            piece = f"{R(RARITIES[b['_firstGearRarity'] - 1])} {piece}"
+        else:
+            piece = f"{an(R(RARITIES[b['_firstGearRarity'] - 1]))} {piece[2:]}"
+        boss_rows.append([f"Level {b['_levelIndex'] + 1}", esc(piece), f"{esc(an(R(RARITIES[b['_firstKey'] - 1])))} key"])
+    hard, imp = field(PROG, "_hardFirstWinKey"), field(PROG, "_impossibleFirstWinKey")
+    crate = field(PROG, "_gearCratePercent")
+    cr = [(R(r), field(PROG, f"_crate{r.capitalize()}Percent")) for r in RARITIES[:3]]
+    shop = blocks(PROG, "_shopGear", "_rarity")
+    shop_txt = ", ".join(f"{R(RARITIES[g['_rarity'] - 1])} {g['_coins']} coins" if g["_coins"] else
+                         f"{R(RARITIES[g['_rarity'] - 1])} {g['_gems']} gems" for g in shop)
+    chests = {RARITIES[c["_kind"] - 1]: c for c in blocks(PROG, "_chests", "_kind")}
+    ep, lg = chests["epic"], chests["legendary"]
+    lucky_pct, lucky_pity = field(PROG, "_bonusPercent"), field(PROG, "_bonusPity")
+    steps = packed(raw(PROG, "_epicStepInputs"))
+    merge = field(PROG, "_mergeInputs")
+    return f"""<h2 id="where-from">Where gear comes from</h2>
+<ul>
+<li><strong>Crates in levels:</strong> from Level {field(PROG, '_gearCrateFromLevelIndex') + 1}, every win has a {crate}% chance of a gear crate
+(always on your first win of Level {field(PROG, '_gearCrateFirstClearLevelIndex') + 1}). A crate holds one piece:
+{', '.join(f'{esc(n)} {p}%' for n, p in cr if p)}.</li>
+<li><strong>Boss levels:</strong> your first Normal win of a boss level gives a gear piece and a key. Your first Hard win of
+each boss level gives {esc(an(R(RARITIES[hard - 1])))} key, and your first Impossible win {esc(an(R(RARITIES[imp - 1])))} key.</li>
+<li><strong>Chests:</strong> every chest holds a guaranteed piece of its own rarity, plus pieces with the odds it shows.
+See <a href="/wiki/chests/">Chests and keys</a>.</li>
+<li><strong>The Shop:</strong> pick the piece you want: {esc(shop_txt)}. The Daily Shop sometimes sells them for less.</li>
+<li><strong>The Lucky Chest:</strong> every draw gives a guaranteed {esc(R(RARITIES[field(PROG, '_guaranteedRarity') - 1]))} piece, with a
+{lucky_pct}% chance of a bonus {esc(R(RARITIES[field(PROG, '_bonusRarity') - 1]))} piece (at least one within {lucky_pity} draws).</li>
+</ul>
+{table(['Boss level', 'First Normal win: gear', 'First Normal win: key'], boss_rows)}
+<h3 id="get-epic">How to get {esc(R('epic'))} gear</h3>
+<ul>
+<li>Merge {merge} identical {esc(R('rare'))} pieces at the Blacksmith.</li>
+<li>Buy the {esc(R('epic'))} piece you want in the Shop.</li>
+<li>Open an {esc(R('epic'))} Chest ({ep['_gemPrice']} gems in the Shop): 1 {esc(R('epic'))} piece is guaranteed, and each of its
+{ep['_gearPieces'] - 1} other pieces is {esc(R('rare'))} {ep['_rarePercent']}% or {esc(R('epic'))} {ep['_epicPercent']}%.</li>
+<li>A {esc(R('legendary'))} Chest's other pieces are {esc(R('epic'))} {lg['_epicPercent']}% of the time.</li>
+<li>The Lucky Chest's {lucky_pct}% bonus piece.</li>
+</ul>
+<h3 id="get-legendary">How to get {esc(R('legendary'))} gear</h3>
+<ul>
+<li>Merge at the Blacksmith: {esc(R('epic'))} → {esc(R('epic_2'))} → {esc(R('epic_3'))} → {esc(R('legendary'))}, which takes
+{1 + sum(steps)} identical {esc(R('epic'))} pieces in all.</li>
+<li>Open a {esc(R('legendary'))} Chest ({lg['_gemPrice']} gems in the Shop): 1 {esc(R('legendary'))} piece is guaranteed, and each of
+its {lg['_gearPieces'] - 1} other pieces is {esc(R('rare'))} {lg['_rarePercent']}%, {esc(R('epic'))} {lg['_epicPercent']}% or
+{esc(R('legendary'))} {lg['_legendaryPercent']}%.</li>
+</ul>
+<p class="muted">Chests are not sold in Belgium.</p>"""
 
 
 MECH = [  # (level asset test, codex tile key) ; the lesson system's MechanicsOn (LessonPanel.cs)
@@ -773,6 +933,57 @@ def board_section():
                      clip="castle")
 
 
+COSM = show("Assets/_Project/Resources/SO_CosmeticCatalog.asset")
+
+
+def cosmetic_pool(kind):
+    """CosmeticCatalog.ChestPool: the chest-source (5) cosmetics whose _minChest is set and at most this chest's tier."""
+    pool = []
+    for m in re.finditer(r"- _id: (\w+)\n((?:\s{4}\w+: .*\n)*)", COSM):
+        src = re.search(r"_source: (\d+)", m.group(2))
+        mc = re.search(r"_minChest: (\d+)", m.group(2))
+        kd = re.search(r"_kind: (\d+)", m.group(2))
+        if src and mc and int(src.group(1)) == 5 and 0 < int(mc.group(1)) <= kind:
+            pool.append((m.group(1), int(kd.group(1)) if kd else 0))
+    if any(k != 2 for _, k in pool):  # ChestOdds.CosmeticKey: frames only, else "1 avatar item"
+        UNSOURCED.append(f"chest {kind}: cosmetic pool holds more than frames; the wiki says frame")
+    return pool
+
+
+def key_sources(kind):
+    """Where a key of this tier comes from, from the catalogs (the Shop's (i) text is not used: it predates 1.0.11)."""
+    r = RARITIES[kind - 1]
+    e = lambda n: field(ECO, n)  # noqa: E731
+    out = []
+    pick = field(PROG, f"_keyPickup{r.capitalize()}Percent", 0) if kind <= 3 else 0
+    if pick:
+        out.append(f"found in {pick}% of level wins")
+    bosses = blocks(PROG, "_bosses", "_hero")
+    lv = [str(b["_levelIndex"] + 1) for b in bosses if b["_firstKey"] == kind]
+    if lv:
+        out.append(f"the first Normal win of Level {lv[0]}" if len(lv) == 1 else f"the first Normal win of Levels {', '.join(lv[:-1])} and {lv[-1]}")
+    if field(PROG, "_hardFirstWinKey") == kind:
+        out.append("the first Hard win of each boss level")
+    if field(PROG, "_impossibleFirstWinKey") == kind:
+        out.append("the first Impossible win of each boss level")
+    if kind == 1 and bosses and bosses[0].get("_replayCommonKeyPercent"):
+        out.append(f"a {bosses[0]['_replayCommonKeyPercent']}% chance each time you win a boss level again")
+    if any(kind in (d.get("_key"), d.get("_bonusKey")) for d in blocks(ECO, "_dailyLadder", "_coins")):
+        out.append("the daily reward")
+    if any(w.get("_key") == kind for w in blocks(ECO, "_weeklyChests", "_points")):
+        out.append("the weekly Task Center chest")
+    if kind == 1:
+        out.append(f"the Shop: {e('_commonKeyCoins')} coins, {e('_commonKeysPerDay')} a day")
+    elif kind == 2:
+        out.append(f"the Shop: {e('_uncommonKeyCoins')} coins, {e('_uncommonKeysPerDay')} a day")
+    elif kind == 3:
+        out.append(f"the Shop: {e('_rareKeyGems')} gems")
+    if not out:
+        return "Not found in levels or won from bosses: buy the chest in the Shop."
+    text = "; ".join(out) + "."
+    return text[0].upper() + text[1:]
+
+
 def chests_section():
     chests = blocks(PROG, "_chests", "_kind")
     mats = [field(PROG, f"_{r}ChestMaterials") for r in RARITIES]
@@ -789,23 +1000,27 @@ def chests_section():
         if others:
             lead = T("menu.shop.chest_odds_more", others) if others > 1 else T("menu.shop.chest_odds_more_one")
             lines.append(f"<li>{esc(lead)} {esc(', '.join(odds))}</li>")
+        if c.get("_cosmeticPercent", 0) > 0 and cosmetic_pool(c["_kind"]):
+            lines.append(f"<li>{esc(T('menu.shop.chest_odds_cosmetic_frame', c['_cosmeticPercent']))}. "
+                         f"{esc(T('menu.shop.chest_odds_cosmetic_rule', field(COSM, '_duplicateCoins')))}</li>")
         lines.append(f"<li>{esc(T('menu.shop.chest_odds_coins', c['_coins']))}</li>")
         lines.append(f"<li>{esc(T('menu.shop.chest_odds_materials', mats[c['_kind'] - 1]))}</li>")
-        port = T("menu.shop.chest_odds_shards", c["_shards"])
-        if c.get("_shardsPercent", 100) < 100:
-            port += f" ({c['_shardsPercent']}% chance)"
+        port = (T("menu.shop.chest_odds_shards_chance", c["_shards"], c["_shardsPercent"]) if c.get("_shardsPercent", 100) < 100
+                else T("menu.shop.chest_odds_shards", c["_shards"]))
         lines.append(f"<li>{esc(port)}</li>")
         if univ[c["_kind"] - 1]:
             lines.append(f"<li>{esc(T('menu.shop.chest_odds_universal', univ[c['_kind'] - 1]))}</li>")
         if c["_gems"]:
             lines.append(f"<li>{esc(T('menu.shop.chest_odds_gems', c['_gems']))}</li>")
         price = f"or {c['_gemPrice']} gems in the Shop" if c["_gemPrice"] else "keys only"
+        opens = (f"Opens with {an(rname)} key, or buy it for {c['_gemPrice']} gems in the Shop." if c["_gemPrice"]
+                 else f"Opens with {an(rname)} key.")
         # The Shop's whole closed-chest icon (the game's Shop shows these). Not Chests/chest_0N_*_open_01.png: those are
         # frames of the opening animation, drawn as a narrow front slice, so on a page they read as half a chest.
         img = icon(f"Assets/_Project/Art/UI/Shop/shop_{c['_kind'] + 9}_chest_{r}_icon_01.png", f"chest-{r}", 128, "")
         cards.append(f"""<section class="wiki-card" id="{r}-chest"><div class="wiki-card-head">{img}<div>
 <h3>{esc(T('menu.shop.chest_name', rname) if 'menu.shop.chest_name' in S else rname + ' Chest')}</h3>
-<p>Opens with {an(rname)} key ({price}). {esc(T('menu.shop.key_info_' + r))}</p></div></div>
+<p>{opens}</p><p><strong>{esc(rname)} keys:</strong> {esc(key_sources(c['_kind']))}</p></div></div>
 <ul>{''.join(lines)}</ul></section>""")
     lucky = {k: field(PROG, k) for k in ("_guaranteedRarity", "_bonusRarity", "_bonusPercent", "_bonusPity", "_freePerWeek", "_drawGems", "_tenDrawGems")}
     gr = T("menu.gear.rarity_" + RARITIES[lucky["_guaranteedRarity"] - 1])
@@ -814,12 +1029,15 @@ def chests_section():
 piece of its own rarity; only the extra pieces are rolled, and the game shows their odds on the chest. A
 {T('menu.gear.rarity_common')} key turns up in {keyp['common']}% of games, an {T('menu.gear.rarity_uncommon')} key in
 {keyp['uncommon']}% and a {T('menu.gear.rarity_rare')} key in {keyp['rare']}%.</p>
+<p>Since version {VERSION_NEW_GEAR} (rolling out to the stores now), boss levels and wins give lower keys than before, and
+{T('menu.gear.rarity_epic')} and {T('menu.gear.rarity_legendary')} Chests come from the Shop. The chests themselves, what they
+hold and their prices did not change. How a chest's pieces become better gear: <a href="/wiki/gear/">Gear</a>.</p>
 {''.join(cards)}
 <h2 id="lucky-chest">{esc(T('menu.shop.lucky_title'))}</h2>
 <ul>
 <li><strong>{esc(T('menu.shop.lucky_guaranteed', 1, gr))}</strong> gear piece, every draw, shown before you draw.</li>
 <li>{esc(T('menu.shop.lucky_bonus', lucky['_bonusPercent'], br))}. {esc(T('menu.shop.lucky_bonus_random'))}</li>
-<li>{esc(T('menu.shop.lucky_pity', br, lucky['_bonusPity']))}.</li>
+<li>{esc(re.sub(r"</?b>", "", T('menu.shop.lucky_pity', br, lucky['_bonusPity'])))}.</li>
 <li>{lucky['_freePerWeek']} free draw a week; then {lucky['_drawGems']} gems a draw, or {lucky['_tenDrawGems']} gems for 10.</li>
 </ul>
 <p>{esc(T('menu.shop.chests_not_sold'))}</p>"""
@@ -936,7 +1154,20 @@ def whatsnew_section():
         status = f"Boombaland is out on {build.STORE_NAMES[on]}. Coming soon to {build.STORE_NAMES[soon]}."
     else:
         status = "Coming soon: Boombaland is not in the App Store or on Google Play yet."
-    body = f"""<h2 id="v1-0-7">Version 1.0.7</h2>
+    # 1.0.11's lines are the game's own patch notes (the in-game mail, menu.settings.mail_111_*), minus the World 2 lines:
+    # levels 26-50 are not released, so the wiki does not mention them.
+    v111 = "".join(f"<li>{esc(T('menu.settings.mail_111_' + k))}.{link}</li>" for k, link in (
+        ("armor", ' See <a href="/wiki/gear/#armor">Gear</a>.'),
+        ("epic", ' See <a href="/wiki/gear/#blacksmith">the Blacksmith</a>.'),
+        ("banshee", "")))
+    body = f"""<h2 id="v1-0-11">Version {VERSION_NEW_GEAR}</h2>
+<p>Rolling out to the App Store and Google Play now.</p>
+<ul>
+{v111}
+<li>Gear comes slower: boss levels, crates and keys give rarer gear less often, and the Shop's {esc(T('menu.gear.rarity_rare'))} and
+{esc(T('menu.gear.rarity_epic'))} pieces cost more. Nobody loses gear or keys. See <a href="/wiki/gear/#where-from">Where gear comes from</a>.</li>
+</ul>
+<h2 id="v1-0-7">Version 1.0.7</h2>
 <ul>
 <li>A fresh look: bigger blasts, score popups and a new health and score bar.</li>
 <li>Three star goals in every level, such as &ldquo;Win in 120 seconds&rdquo; or &ldquo;Defeat with a bomb chain&rdquo;. See <a href="/wiki/levels/">Levels</a>.</li>
