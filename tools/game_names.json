@@ -22,7 +22,8 @@
     "menu.codex.shellback": ["Shellback"],
     "menu.codex.cobblewatch": ["Cobblewatch"],
     "menu.codex.twig_scout": ["Twig Scout"],
-    "menu.codex.burr_bomber": ["Burr Bomber"]
+    "menu.codex.burr_bomber": ["Burr Bomber"],
+    "menu.heroes.skill_frosta": ["Frost Ring"]
   },
   "snapshot": {
     "ref": "origin/coordinator/candidate-111-1205",
@@ -41,7 +42,8 @@
       "menu.codex.twig_scout": "Tiko",
       "menu.codex.burr_bomber": "Bombo",
       "menu.codex.tier_3": "Bramble Lobber",
-      "menu.worlds.green_lands": "Green Lands"
+      "menu.worlds.green_lands": "Green Lands",
+      "menu.heroes.skill_frosta": "Ice Ring"
     }
   }
 }

@@ -1,6 +1,7 @@
 #!/bin/bash
 # The press kit's images (/press/), from the approved store art (macOS sips + zip; no other tools). Nothing is drawn.
-#   screenshots: store kit v11 (1.0.7 look, 28 Nov 2026), store_kit/v11_2026-11-28/screens/play_en_0{1..8}.png
+#   screenshots: store kit v11 (1.0.7 look, 28 Nov 2026), store_kit/v11_2026-11-28/screens/play_en_0{1..8}.png;
+#                frame 5 from store_kit/listing_1207/play/en-US/phone_05.png (Ice Ring, 6 Dec 2026)
 #   key art:     v11 feature graphic master (the in-game six-hero group render + logo)
 #   castle art:  App Store header R1 (PO approved 21 Nov 2026, store_kit/v9_2026-11-21/appstore/PO_APPROVAL.json)
 #   Blom:        v11 in-game Blom render, 921 x 1927 (store_kit/v11_2026-11-28/masters/blom_render_v11.png)
@@ -10,6 +11,7 @@ S="$(cd "$(dirname "$0")/.." && pwd)"; I="$S/assets/img"; P="$S/assets/press"; m
 K=/Users/tomdebruijn/Dev/bombworld-status/store_kit
 for i in 1 2 3 4 5 6 7 8; do   # web sizes: shot1..8 from tools/make_images.sh
   f=$K/v11_2026-11-28/screens/play_en_0$i.png
+  [ $i = 5 ] && f=$K/listing_1207/play/en-US/phone_05.png   # Ice Ring caption (1.0.11 listing fix, 6 Dec 2026)
   sips -s format jpeg -s formatOptions 85 "$f" --out "$P/boombaland-screenshot-$i.jpg" >/dev/null
 done
 FG=$K/v11_2026-11-28/masters/feature_graphic_2048x1000_v11_heroes.png
