@@ -8,7 +8,7 @@
 - 25 levels in Green Lands and on Castle Road; six heroes (Blom, Gusto, Frosta, Zappy, Ember and Banshee), each with
   their own skill; four difficulties from Easy to Impossible. Single player, against computer-controlled enemies.
 - Bosses and special enemies: Grimdorn, Arko, Nimbo, Turto and Gardo.
-- Free to play, with optional in-app purchases. Ads only play when you choose to watch one for a reward. No loot boxes:
+- Free to play, with optional in-app purchases. Ads only play when you choose to watch one for a reward. No hidden odds:
   every chest shows the item it guarantees and the chance of everything else.
 - App Store: https://apps.apple.com/app/id6821619320
 - Google Play: https://play.google.com/store/apps/details?id=com.datasight.boomworld
