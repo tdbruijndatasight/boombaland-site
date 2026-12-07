@@ -962,9 +962,9 @@ HEAD_ASSETS_RE = re.compile(r'(?:<link rel="preload" href="/assets/fonts/[^\n]*\
 
 
 def sync_footer():
-    """Pages this script does not write every time (the ported legal pages, the redeem page) get the current shared
+    """Pages this script does not write every time (the ported legal pages, the redeem and play pages) get the current shared
     <head> assets, top bar and footer. Only those blocks are replaced; the legal wording between them is never touched."""
-    for rel in ("privacy/index.html", "terms/index.html", "support/index.html", "redeem/index.html"):
+    for rel in ("privacy/index.html", "terms/index.html", "support/index.html", "redeem/index.html", "play/index.html"):
         f = os.path.join(ROOT, rel)
         src = open(f, encoding="utf-8").read()
         path = "/" + rel[:-len("index.html")]
