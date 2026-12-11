@@ -924,6 +924,26 @@ def join_page():
          extra_script="/assets/join.js")
 
 
+def friend_page():
+    """Multiplayer friends (https://www.boombaland.com/f/CODE, the game's INVITE FROM PHONE): with the game installed the link
+    opens it and the game sends the friend request (iOS associated domains, Android App Links); without it this page shows
+    the store badges and an Open button for the game's own boombaland://f/ link. noindex: a code is one player's invite."""
+    body = f"""<main id="main" class="page">
+<div class="wrap prose center">
+<h1>Your friend wants to play Boombaland with you</h1>
+<p>Get the game, then tap your friend's link again: you are asked to be friends, and you can play together.</p>
+{store_buttons()}
+<div id="friend-with-code" hidden>
+<p>Already have the game?</p>
+<p><a id="friend-open" class="btn" href="/#get">Open Boombaland</a></p>
+</div>
+</div>
+</main>
+"""
+    page("/f/", body, "Play with a friend · Boombaland", "Get Boombaland and play together with your friend.", noindex=True,
+         extra_script="/assets/join.js")
+
+
 LEGAL = {
     "support": ("/support/", "Boombaland support: help with purchases, refunds, privacy choices, bugs, and deleting your data."),
     "privacy": ("/privacy/", "Boombaland Privacy Policy: what information the game uses, why, who else sees it, and what you can do about it."),
@@ -1011,6 +1031,7 @@ if __name__ == "__main__":
     development()
     not_found()
     join_page()
+    friend_page()
     port_legal()
     sync_footer()
     llms_txt()

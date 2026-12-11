@@ -209,12 +209,14 @@ def check_meta():
 
 def check_noindex():
     for f in all_html():
-        if re.search(r'<meta name="robots" content="[^"]*noindex', read(f)) and f not in ("404.html", "join/index.html"):
+        if re.search(r'<meta name="robots" content="[^"]*noindex', read(f)) and f not in ("404.html", "join/index.html", "f/index.html"):
             fail("noindex", f"unexpected noindex on {f}")
     if not re.search(r'noindex', read("404.html")):
         fail("noindex", "404.html should be noindex")
     if not re.search(r'noindex', read("join/index.html")):
         fail("noindex", "join/index.html (a private room's invite) should be noindex")
+    if not re.search(r'noindex', read("f/index.html")):
+        fail("noindex", "f/index.html (one player's friend invite) should be noindex")
     print("noindex: checked")
 
 

@@ -5,8 +5,11 @@
       {
         "appIDs": ["KN45YF6PY7.com.datasight.bombworld.ios"],
         "appID": "KN45YF6PY7.com.datasight.bombworld.ios",
-        "components": [{ "/": "/join/*", "comment": "A friends-room invite opens the game" }],
-        "paths": ["/join/*"]
+        "components": [
+          { "/": "/join/*", "comment": "A friends-room invite opens the game" },
+          { "/": "/f/*", "comment": "A friend link (INVITE FROM PHONE) opens the game" }
+        ],
+        "paths": ["/join/*", "/f/*"]
       }
     ]
   }
