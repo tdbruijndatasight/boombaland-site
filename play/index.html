@@ -6,11 +6,17 @@
 (function () {
   // One tap from a social bio to the right store. No trackers, no cookies: only the user agent decides.
   // ?src=yt|ig|tt|fb (the profile link's platform) is passed on to the store as its own campaign tag (Play install
-  // referrer utm_source, App Store ct), so the stores can count installs per platform. Nothing is stored here.
+  // referrer utm_source, App Store ct + pt), so the stores can count installs per platform. Nothing is stored here
+  // (boombaland.com/p?src=.. counts the tap on the Worker first, then lands here).
   var m = /[?&]src=([a-z0-9_-]{1,20})(?:&|$)/i.exec(location.search), src = m ? m[1].toLowerCase() : "";
   var names = {yt: "youtube", ig: "instagram", tt: "tiktok", fb: "facebook"};
   src = names[src] || src;
-  var ios = "https://apps.apple.com/app/id6821619320" + (src ? "?ct=" + src + "&mt=8" : "");
+  // App Store campaign provider token (App Store Connect > App Analytics > Campaigns, the "pt" of a generated link).
+  // Empty until the owner sends it: without pt, Apple ignores ct. Keep it equal to store_links.ios_pt in
+  // bombworld-status tools/social/brands/boombaland.json.
+  var PT = "";
+  var ios = "https://apps.apple.com/app/id6821619320" +
+    (src ? "?" + (PT ? "pt=" + PT + "&" : "") + "ct=" + src + "&mt=8" : "");
   var play = "https://play.google.com/store/apps/details?id=com.datasight.boomworld" +
     (src ? "&referrer=" + encodeURIComponent("utm_source=" + src + "&utm_medium=social&utm_campaign=profile") : "");
   window.BL_STORE = {ios: ios, android: play};
