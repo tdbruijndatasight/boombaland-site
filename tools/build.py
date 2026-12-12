@@ -406,7 +406,7 @@ def faq():
     heroes = hero_names()
     return f"""<div class="faq prose" id="about">
 <h3>What's in the game?</h3>
-<p>It has 25 levels in {text('menu.worlds.green_lands')} and on Castle Road, six heroes ({", ".join(heroes[:-1])} and
+<p>It has 50 levels in {text('menu.worlds.green_lands')}, on Castle Road and on the Frostwake Isles, six heroes ({", ".join(heroes[:-1])} and
 {heroes[-1]}), each with their own skill, and four difficulties from Easy to Impossible. Besides the
 {text('menu.main.play')} there is the {text('menu.main.quickmatch')}: quick battles against CPU opponents. You play on
 your own, against computer-controlled enemies.</p>
@@ -425,7 +425,7 @@ def home_jsonld():
     links = store_links()
     game = {"@type": "VideoGame", "@id": SITE + "/#game", "name": "Boombaland", "url": SITE + "/",
             "description": f"Boombaland is {GENRE_LINE} for iPhone, iPad and Android: drop bombs, dodge the blasts, beat "
-                           f"bosses and solve push-block puzzles across 25 levels with six heroes.",
+                           f"bosses and solve push-block puzzles across 50 levels with six heroes.",
             "genre": GENRES, "gamePlatform": ["iOS", "Android"], "operatingSystem": "iOS, Android",
             "applicationCategory": "GameApplication", "playMode": "SinglePlayer", "numberOfPlayers": 1,
             "image": SITE + "/assets/img/key-art-2048.jpg", "author": {"@id": ORG["@id"]}, "publisher": {"@id": ORG["@id"]},
@@ -476,8 +476,8 @@ FEATURES = [  # (image, title, text): the game in four blocks, each with a real 
      "<p>Simple touch controls: move, drop a bomb, use your skill. Kick bombs, grab power-ups and plan every blast, "
      "then get out before it goes off.</p>"),
     ("shot6", "Levels that move", "Gusto next to a level full of conveyor belts and crates",
-     f"<p>25 levels across {{GL}} and Castle Road, each with its own twist: bridges, switches, towers, conveyor belts "
-     "and timed gates. Story comics play between the chapters.</p>"),
+     f"<p>50 levels across {{GL}}, Castle Road and the snowy Frostwake Isles, each with its own twist: bridges, "
+     "switches, towers, conveyor belts, timed gates, blizzards and avalanches. Story comics play between the chapters.</p>"),
     ("shot7", "Castle puzzles", "Banshee pushes a block into the gap in a castle puzzle",
      "<p>On Castle Road, push blocks into the gaps to cross. Four difficulties, from Easy to Impossible, each with its "
      "own three stars on every level.</p>"),
@@ -567,7 +567,7 @@ def home():
 blasts, break crates, grab power-ups and outsmart enemies on grid boards, with bosses and push-block puzzles along the way.</p>
 </div>
 <ul class="stats" aria-label="Boombaland in numbers">
-<li><strong>25</strong> levels</li><li><strong>6</strong> heroes</li><li><strong>4</strong> difficulties</li><li><strong>0</strong> loot boxes</li>
+<li><strong>50</strong> levels</li><li><strong>6</strong> heroes</li><li><strong>4</strong> difficulties</li><li><strong>0</strong> loot boxes</li>
 </ul>
 <div class="features">
 {features()}
@@ -840,13 +840,13 @@ ACE-Step 1.5. The main menu plays "Retro Game" by The_Mountain (Pixabay).</li>
 starts the next round.</p>
 {flow_chart()}
 
-<h2 id="journey">From one bomb to 25 levels</h2>
+<h2 id="journey">From one bomb to 50 levels</h2>
 <p>Boombaland was built in steps, and every step had to be <em>fun</em> before the next one started. First came the bare
 loop: one bomb, one opponent, one small arena. Then power-ups, score and menus. Then the full game: a living board with
 bridges, belts and gates, bosses, six heroes, gear and chests.</p>
-<p>Version 1.0 has 25 levels in two parts of the same world: <strong>Green Lands</strong>, a floating forest of
+<p>Version 1.0 had 25 levels in two parts of the same world: <strong>Green Lands</strong>, a floating forest of
 bridges, belts and towers, and <strong>Castle Road</strong>, where push-block puzzles lead to {name('thorn_guard')}'s castle. A
-nine-chapter comic tells the story between the levels. {GOAL}</p>
+nine-chapter comic tells the story between the levels. Today Boombaland has 50 levels: the snowy Frostwake Isles came next. {GOAL}</p>
 
 <h2 id="next">What's next</h2>
 <p>{"Boombaland is out now on the App Store and Google Play." if stores_live() else f"Boombaland is {partial_status()}." if partial_live() else "Boombaland is coming soon to the App Store and Google Play."} From there, Boombaland keeps growing: more to discover, and your ideas can shape what
@@ -933,7 +933,7 @@ def llms_txt():
 
 - You drop bombs, run from the blasts, break crates, grab power-ups and outsmart enemies on grid boards, with bosses
   and push-block puzzles.
-- 25 levels in {text('menu.worlds.green_lands')} and on Castle Road; six heroes ({", ".join(h[:-1])} and {h[-1]}), each with
+- 50 levels in {text('menu.worlds.green_lands')}, on Castle Road and on the Frostwake Isles; six heroes ({", ".join(h[:-1])} and {h[-1]}), each with
   their own skill; four difficulties from Easy to Impossible. Single player, against computer-controlled enemies.
 - Bosses and special enemies: {", ".join(bosses[:-1])} and {bosses[-1]}.
 - Free to play, with optional in-app purchases. Ads only play when you choose to watch one for a reward. No loot boxes:

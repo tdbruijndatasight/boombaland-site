@@ -5,7 +5,7 @@
 
 - You drop bombs, run from the blasts, break crates, grab power-ups and outsmart enemies on grid boards, with bosses
   and push-block puzzles.
-- 25 levels in Green Lands and on Castle Road; six heroes (Blom, Gusto, Frosta, Zappy, Ember and Banshee), each with
+- 50 levels in Green Lands, on Castle Road and on the Frostwake Isles; six heroes (Blom, Gusto, Frosta, Zappy, Ember and Banshee), each with
   their own skill; four difficulties from Easy to Impossible. Single player, against computer-controlled enemies.
 - Bosses and special enemies: Grimdorn, Arko, Nimbo, Turto and Gardo.
 - Free to play, with optional in-app purchases. Ads only play when you choose to watch one for a reward. No hidden odds:

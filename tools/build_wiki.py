@@ -905,8 +905,8 @@ start points, switches and other special tiles are where the game puts them. On 
 every round: the game scatters them at random, so the map shows the spots where a crate can appear. Castle Road levels
 (21 to 25) are built by hand, crates included, so their maps show every stage exactly.</p>
 {''.join(cards)}"""
-    return wiki_page("levels", "Worlds and levels", f"{len(LEVELS)} levels: {T('menu.worlds.green_lands')} and Castle Road. {GOAL}",
-                     body, "All 25 Boombaland levels with their star goals, enemies, bosses and what is new on each.", clip="levels")
+    return wiki_page("levels", "Worlds and levels", f"Boombaland has 50 levels, in {T('menu.worlds.green_lands')}, on Castle Road and on the Frostwake Isles. This page shows levels 1 to {len(LEVELS)} in {T('menu.worlds.green_lands')} and on Castle Road. {GOAL}",
+                     body, "Boombaland levels 1 to 25 with their star goals, enemies, bosses and what is new on each.", clip="levels")
 
 
 def board_section():
