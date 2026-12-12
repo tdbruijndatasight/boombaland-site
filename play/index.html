@@ -5,10 +5,19 @@
 <script>
 (function () {
   // One tap from a social bio to the right store. No trackers, no cookies: only the user agent decides.
+  // ?src=yt|ig|tt|fb (the profile link's platform) is passed on to the store as its own campaign tag (Play install
+  // referrer utm_source, App Store ct), so the stores can count installs per platform. Nothing is stored here.
+  var m = /[?&]src=([a-z0-9_-]{1,20})(?:&|$)/i.exec(location.search), src = m ? m[1].toLowerCase() : "";
+  var names = {yt: "youtube", ig: "instagram", tt: "tiktok", fb: "facebook"};
+  src = names[src] || src;
+  var ios = "https://apps.apple.com/app/id6821619320" + (src ? "?ct=" + src + "&mt=8" : "");
+  var play = "https://play.google.com/store/apps/details?id=com.datasight.boomworld" +
+    (src ? "&referrer=" + encodeURIComponent("utm_source=" + src + "&utm_medium=social&utm_campaign=profile") : "");
+  window.BL_STORE = {ios: ios, android: play};
   var ua = navigator.userAgent || "";
-  var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
-  if (ios) location.replace("https://apps.apple.com/app/id6821619320");
-  else if (/Android/.test(ua)) location.replace("https://play.google.com/store/apps/details?id=com.datasight.boomworld");
+  var isIos = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  if (isIos) location.replace(ios);
+  else if (/Android/.test(ua)) location.replace(play);
 })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -56,6 +65,7 @@
 <a class="store-btn" data-store="android" href="https://play.google.com/store/apps/details?id=com.datasight.boomworld" rel="noopener"><span class="store-small">Get it on</span><span class="store-big">Google Play</span></a>
 </div>
 <p>On a phone or tablet this page opens your store by itself. <a href="/">More about the game</a>.</p>
+<script>(function(){var s=window.BL_STORE;if(!s)return;var b=document.querySelectorAll(".store-btn[data-store]");for(var i=0;i<b.length;i++){var k=b[i].getAttribute("data-store");if(s[k])b[i].href=s[k];}})();</script>
 </article>
 </main>
 <footer class="footer">
