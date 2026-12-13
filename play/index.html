@@ -7,7 +7,7 @@
   // One tap from a social bio to the right store. No trackers, no cookies: only the user agent decides.
   // ?src=yt|ig|tt|fb (the profile link's platform) is passed on to the store as its own campaign tag (Play install
   // referrer utm_source, App Store ct + pt), so the stores can count installs per platform. Nothing is stored here
-  // (boombaland.com/p?src=.. counts the tap on the Worker first, then lands here).
+  // (boombaland.com/p/yt|ig|tt|fb counts the tap on the Worker first, then lands here with ?src=).
   var m = /[?&]src=([a-z0-9_-]{1,20})(?:&|$)/i.exec(location.search), src = m ? m[1].toLowerCase() : "";
   var names = {yt: "youtube", ig: "instagram", tt: "tiktok", fb: "facebook"};
   src = names[src] || src;
