@@ -169,8 +169,8 @@ FOOTER = f"""<footer class="footer">
 </div>
 <div class="wrap footer-base">
 <p><a href="/development/">How Boombaland is made</a>: by a one-person studio working with AI tools, with every change reviewed and approved.</p>
-<p class="legal-id">Boombaland is made by DataSight (Tom de Bruijn), Tulameenpad 10, 1461 HN Zuidoostbeemster, the Netherlands.
-KvK 93353413. Contact: <a href="mailto:{MAIL}">{MAIL}</a></p>
+<p class="legal-id">Boombaland is made by DataSight B.V., Tulameenpad 10, 1461 HN Zuidoostbeemster, the Netherlands.
+KvK 42242164. Contact: <a href="mailto:{MAIL}">{MAIL}</a></p>
 </div>
 </footer>
 """
@@ -731,7 +731,7 @@ solve push-block puzzles along the way. {press_status()}.</p>
 <h2 class="panel-header" id="facts-title">Fact sheet</h2>
 <dl class="facts">
 <dt>Game</dt><dd>Boombaland</dd>
-<dt>Developer</dt><dd>DataSight (Tom de Bruijn), the Netherlands</dd>
+<dt>Developer</dt><dd>DataSight B.V., the Netherlands</dd>
 <dt>Status</dt><dd>{press_status()}</dd>
 {store_rows}<dt>Platforms</dt><dd>iPhone, iPad and Android phones and tablets</dd>
 <dt>Price</dt><dd>Free to play, with optional in-app purchases. Ads only play when you choose to watch one for a reward; the No Ads purchase gives those rewards without an ad.</dd>
