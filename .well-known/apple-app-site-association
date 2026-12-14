@@ -4,9 +4,28 @@
     "details": [
       {
         "appID": "KN45YF6PY7.com.datasight.bombworld.ios",
-        "appIDs": ["KN45YF6PY7.com.datasight.bombworld.ios"],
-        "paths": ["/join/*"],
-        "components": [{ "/": "/join/*", "comment": "friends-room invite links" }]
+        "appIDs": [
+          "KN45YF6PY7.com.datasight.bombworld.ios"
+        ],
+        "paths": [
+          "/join/*",
+          "/l/*",
+          "/r/*"
+        ],
+        "components": [
+          {
+            "/": "/join/*",
+            "comment": "friends-room invite links"
+          },
+          {
+            "/": "/l/*",
+            "comment": "a challenge's level link (in-game sharing A)"
+          },
+          {
+            "/": "/r/*",
+            "comment": "a friend code (in-game sharing C)"
+          }
+        ]
       }
     ]
   }
