@@ -1,0 +1,13 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.datasight.boomworld",
+      "sha256_cert_fingerprints": [
+        "8A:A2:50:18:51:82:5C:F7:73:3D:FE:A0:FA:D6:D5:B1:35:D7:0A:34:32:C5:03:CE:9F:20:2B:46:41:0F:D6:9C",
+        "7D:32:EF:AE:54:A2:4E:65:1A:F6:AD:0F:1A:10:94:9F:C1:85:D6:33:F8:DD:07:E2:F5:37:17:05:F7:E2:6A:02"
+      ]
+    }
+  }
+]
