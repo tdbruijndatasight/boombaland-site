@@ -582,7 +582,7 @@ blasts, break crates, grab power-ups and outsmart enemies on grid boards, with b
 <h2 class="section-title" id="heroes-title">Six heroes, six skills</h2>
 <p class="lede">Every hero drops bombs. Each one has a skill of their own. Star up every hero and make each skill stronger.</p>
 </div>
-<figure class="lineup">{pic("heroes", [480, 800, 1440], "(min-width: 900px) 52rem, 92vw", "The six heroes together on the lawn at home, as they look in the game: " + ", ".join(hero_names()[:-1]) + " and " + hero_names()[-1], 800, 800, 368)}</figure>
+<figure class="lineup">{pic("heroes", [480, 800, 1440], "(min-width: 900px) 52rem, 92vw", "The six heroes together on a meadow, as they look in the game: " + ", ".join(hero_names()[:-1]) + " and " + hero_names()[-1], 800, 800, 368)}</figure>
 <ul class="hero-grid">
 {hero_cards()}
 </ul>
@@ -682,10 +682,10 @@ def game_languages():
 PRESS_FILES = [  # (file in assets/press, label, size, thumbnail)
     ("boombaland-app-icon-1024.png", "App icon", "1024 × 1024 PNG", "/assets/img/icon-192.png"),
     ("boombaland-logo.png", "Logo", "PNG, transparent", "/assets/img/logo-480.png"),
-    ("boombaland-key-art-heroes-2048x1000.jpg", "Key art: the six heroes", "2048 × 1000 JPEG", "/assets/img/key-art-1024.jpg"),
+    ("boombaland-key-art-heroes-2560x1440.jpg", "Key art: the six heroes", "2560 × 1440 JPEG", "/assets/img/key-art-1024.jpg"),
     ("boombaland-castle-heroes-3840x1646.jpg", "The heroes at the castle", "3840 × 1646 JPEG", "/assets/img/press-castle-640.jpg"),
     ("boombaland-castle-logo-1920x1080.jpg", "Castle island with logo", "1920 × 1080 JPEG", "/assets/img/og-image-1200x630.jpg"),
-    ("boombaland-blom-921x1927.png", "Blom, the first hero", "921 × 1927 PNG, transparent", "/assets/img/blom-360.png"),
+    ("boombaland-blom-968x2028.png", "Blom, the first hero", "968 × 2028 PNG, transparent", "/assets/img/blom-360.png"),
 ]
 PRESS_ZIP = "boombaland-press-kit.zip"
 

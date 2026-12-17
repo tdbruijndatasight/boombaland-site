@@ -36,18 +36,25 @@ for x in 480 960; do tr "$WORDMARK" logo $x; done
 # (screens, the six-hero group render, the Blom render, the feature graphic); nothing painted, nothing carried from v8/v10
 V11=$B/store_kit/v11_2026-11-28
 # Blom: the in-game render, 921 x 1927 (taller than the old painted 2:3 cut-out)
-for wh in 360:754 720:1506; do trz $V11/masters/blom_render_v11.png blom ${wh%:*} ${wh#*:}; done
+# Blom (17 Dec 2026: v11's render was the old model): the trailer end card's Blom (store frame 1), rendered alone
+# from store_trailer_1203/scene/animatic.blend at frame 3459 (Blender, ortho, transparent), store_kit/masters/blom_render_1217_968x2028.png
+for wh in 360:754 720:1506; do trz $B/store_kit/masters/blom_render_1217_968x2028.png blom ${wh%:*} ${wh#*:}; done
 # the bosses panel: Grimdorn as he is in the game, cut from store screenshot 3 (PO 20 Nov: no painted Grimdorn anywhere)
 # v11 frame 3 is the in-game boss cinematic: a 780x1040 portrait around his head and shoulders, scaled to 570x760
 BOSS=$(mktemp -t boss).png
 sips --cropToHeightWidth 1040 780 --cropOffset 60 960 $V11/screens/play_en_03.png --out "$BOSS" >/dev/null
 sips -z 760 570 "$BOSS" >/dev/null
 for x in 360 570; do op "$BOSS" boss $x; done; rm -f "$BOSS"
-# the six heroes: v11's group render on the Home lawn (2868 x 1320, a full scene, no alpha): AVIF + JPEG at even heights
-for wh in 480:220 800:368 1440:662; do opz $V11/shared/six_hero_lineup_v11_group.png heroes ${wh%:*} ${wh#*:}; done
+# the six heroes (17 Dec 2026, cheap-look audit: v11's group showed the old models): the store's frame 1 Blender render
+# of the current models (store_kit/listing_1209b/src/blender_endcard_f03459.png, 1920 x 1080), cropped to 1920 x 884
+# (rows 196-1080, feet kept); AVIF + JPEG at even heights
+EC=$B/store_kit/listing_1209b/src/blender_endcard_f03459.png; ECC=$(mktemp -t heroes).png
+sips --cropToHeightWidth 884 1920 --cropOffset 196 0 "$EC" --out "$ECC" >/dev/null
+for wh in 480:220 800:368 1440:662; do opz "$ECC" heroes ${wh%:*} ${wh#*:}; done; rm -f "$ECC"
 rm -f "$I"/heroes-*.png   # the old transparent strip's PNG fallback
 tr $RA/approved_2026-10-30/C8_R1_green.png chest-badge 256
-for x in 1024 2048; do op $V11/masters/feature_graphic_2048x1000_v11_heroes.png key-art $x; done
+# key art = the live store set's frame 1 (logo over the six current heroes), 16:9 (17 Dec 2026; was v11's 2048 x 1000)
+for wh in 1024:576 2048:1152; do opz $B/store_kit/listing_1209c/play/en-US/phone_01.png key-art ${wh%:*} ${wh#*:}; done
 i=0
 # the store images (PO 4 Nov: "update the images used on the website as well"): the live store set listing_1209c
 # (17 Dec 2026, cheap-look audit: the site still showed v11's 1.0.7-look frames). Play phone frames, 16:9, 2560 x 1440.

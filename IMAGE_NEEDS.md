@@ -25,10 +25,10 @@ When an image is delivered and picked, drop it into `assets/` and re-run `tools/
 
 - **Hero background**: C7 R8 clean background, 1920 × 1080 (`review_assets/endcard_redo_2026-10-29/`, approved in `approved_2026-10-30/PO_PICKS.json`).
 - **Logo**: R1 wordmark (`review_assets/store_production_2026-10-29/boombaland_wordmark_R1.png`). The PO picked R1 in `art_feedback_2026-10-28/PO_PICKS.json` ("lofo of r1 looks good!").
-- **Blom cut-out**: the in-game Blom render from store kit v11 (`store_kit/v11_2026-11-28/masters/blom_render_v11.png`, 921 × 1927, release 1.0.7; PO approved 29 Nov). The painted C2 R3 cut-out is retired from the site.
-- **Six heroes**: store kit v11's in-game group render on the Home lawn (`store_kit/v11_2026-11-28/shared/six_hero_lineup_v11_group.png`, 2868 × 1320, a full scene, no transparency), framed like a screenshot.
+- **Blom cut-out**: the current Blom, the store frame 1 / trailer end card model rendered alone (Blender, transparent; `store_kit/masters/blom_render_1217_968x2028.png`, 17 Dec 2026). v11's render (old model) and the painted C2 R3 cut-out are retired.
+- **Six heroes**: the store frame 1 Blender render of the current models (`store_kit/listing_1209b/src/blender_endcard_f03459.png`, 1920 × 1080, cropped to 1920 × 884), 17 Dec 2026; v11's group render showed the old models.
 - **Boss (Grimdorn)**: an in-game crop of store kit v11 screenshot 3 (`store_kit/v11_2026-11-28/screens/play_en_03.png`, 780 × 1040 at 60,960). The painted C4 R3 cut-out is retired (PO 20 Nov: no painted Grimdorn anywhere).
-- **Key art**: the v11 feature graphic, the in-game six-hero group render with the logo (`store_kit/v11_2026-11-28/masters/feature_graphic_2048x1000_v11_heroes.png`). C1 R2 (painted Grimdorn) is retired.
+- **Key art**: the live store set frame 1 (`store_kit/listing_1209c/play/en-US/phone_01.png`, the six current heroes + logo), 2560 × 1440 download, 1024/2048 web sizes, 17 Dec 2026. C1 R2 (painted Grimdorn) and the v11 feature graphic (old models) are retired.
 - **Screenshots and trailer poster**: the live store set listing_1209c (`store_kit/listing_1209c/play/en-US/phone_0[1-8].png`, 17 Dec 2026), web sizes 640/960/1280; the poster is screenshot 1 (the six heroes).
 - **Chest badge**: C8 R1 with the green gem (`review_assets/approved_2026-10-30/C8_R1_green.png`).
 - **App icon and favicons**: BlomBomb (`app_icon_2026-11-01/BlomBomb_1024.png`, byte-identical to the build's `T_AppIcon_BlomBomb_1024.png`; the PO moved back to it on 1 Nov).
