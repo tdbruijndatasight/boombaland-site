@@ -49,11 +49,10 @@ rm -f "$I"/heroes-*.png   # the old transparent strip's PNG fallback
 tr $RA/approved_2026-10-30/C8_R1_green.png chest-badge 256
 for x in 1024 2048; do op $V11/masters/feature_graphic_2048x1000_v11_heroes.png key-art $x; done
 i=0
-# the store images (PO 4 Nov: "update the images used on the website as well"); v11 = the 1.0.7 look, 28 Nov
-# frame 5 from the 1.0.11 store listing fix (store_kit/listing_1207, 6 Dec 2026): v11's frame 5 says "Frost Ring"; since
-# 1.0.10 the game calls the skill Ice Ring. Same capture, only the caption differs.
-F5=$B/store_kit/listing_1207/play/en-US/phone_05.png
-for f in $V11/screens/play_en_0{1,2,3,4}.png $F5 $V11/screens/play_en_0{6,7,8}.png; do
+# the store images (PO 4 Nov: "update the images used on the website as well"): the live store set listing_1209c
+# (17 Dec 2026, cheap-look audit: the site still showed v11's 1.0.7-look frames). Play phone frames, 16:9, 2560 x 1440.
+L1209C=$B/store_kit/listing_1209c/play/en-US
+for f in $L1209C/phone_0{1,2,3,4,5,6,7,8}.png; do
   i=$((i+1)); for x in 640 960 1280; do op "$f" shot$i $x; done
 done
 # the trailer's click-to-play poster is shot1 (TRAILER_POSTER in build.py). The old YouTube-thumbnail poster (painted

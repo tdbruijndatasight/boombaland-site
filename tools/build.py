@@ -319,19 +319,19 @@ def store_buttons(cls=""):
     return f'<div class="{c}">\n' + "\n".join(out) + "\n</div>"
 
 
-SHOTS = [  # the store images v8 (PO approved 20 Nov 2026): captions are the frames' own banners, alt says what is on screen.
-    # No painted Grimdorn (PO 20 Nov 2026): he appears only as he is in the game (frames 3 and 8).
-    ("shot1", "The six heroes", "Blom, Gusto, Frosta, Zappy, Ember and Banshee together under the Boombaland logo"),
-    ("shot2", "Drop. Run. BOOM! Outsmart every enemy", "Blom holds up a lit bomb; on the board he has run clear while his blast hits an enemy and breaks crates"),
-    ("shot3", f"Fight epic bosses: beat {name('thorn_guard')} and his tricks", f"{name('thorn_guard')} up close on his arena, as he looks in the game"),
-    ("shot4", "Unlock unique heroes, each with their own power", "Zappy next to a board where her storm cloud strikes an enemy on a conveyor belt"),
-    ("shot5", f"Use powerful skills: Frosta casts her {text('menu.heroes.skill_frosta')}", f"Frosta next to a board where she casts her {text('menu.heroes.skill_frosta')}, ice shards all around her"),
-    ("shot6", "Explore evolving levels: conveyor belts carry you, your bombs and crates", "Gusto next to a level full of conveyor belts and crates, a chain blast beside him"),
-    ("shot7", "Solve complex puzzles: push the block into the gap to cross", "Banshee next to a castle puzzle with push blocks and a gap"),
-    ("shot8", f"Claim the throne: fight your way to {name('thorn_guard')}'s throne", "Ember next to a castle board, her burning trail behind her and the throne gate at the top"),
+SHOTS = [  # the live store set listing_1209c (Play phone 16:9, 2560 x 1440; 17 Dec 2026): captions follow the frames' own
+    # banners, alt says what is on screen. No painted Grimdorn (PO 20 Nov 2026): he appears only as he is in the game (frame 3).
+    ("shot1", "The six heroes", "The six heroes side by side on a meadow under the Boombaland logo"),
+    ("shot2", "Drop. Run. BOOM! Outsmart every enemy", "Blom runs clear between crates and stone blocks while his blast breaks crates"),
+    ("shot3", f"Fight epic bosses: beat {name('thorn_guard')} and his tricks", f"{name('thorn_guard')} throws bombs across his castle arena at the hero below, as he looks in the game"),
+    ("shot4", f"Use powerful skills: Frosta's {text('menu.heroes.skill_frosta')} freezes nearby enemies", f"Frosta casts her {text('menu.heroes.skill_frosta')}: the enemies next to her freeze, ice shards all around"),
+    ("shot5", f"Unlock unique heroes: Zappy's {text('menu.heroes.skill_zappy')} strikes with lightning", f"Zappy's {text('menu.heroes.skill_zappy')}: a storm cloud strikes two enemies with lightning"),
+    ("shot6", "Explore evolving levels: conveyor belts carry you, your bombs and crates", "A whole level from above: rows of conveyor belts between crates and stone blocks"),
+    ("shot7", "Solve complex puzzles: push the block into the gap to cross", "Banshee in a castle puzzle with push blocks and a gap to fill"),
+    ("shot8", "Leave a trail of fire with Ember", f"Ember beside her {text('menu.heroes.skill_ember')}, a row of flames on the meadow"),
 ]
 # The home gallery shows six of the eight (its layout); the press kit shows all eight. v8 frames 3 and 8 carry the game's
-# current boss name, so they may be unhidden at any time.
+# current boss name, so they may be unhidden at any time (1209c frame 8 is Ember, no boss).
 SHOTS_HIDDEN = {"shot3", "shot8"}
 
 # The trailer's poster: ONE hook, the heroes-only v8 frame shot1 (16:9). The old poster (YouTube thumbnail with a painted
@@ -412,7 +412,7 @@ def faq():
 your own, against computer-controlled enemies.</p>
 <h3>Is it free?</h3>
 <p>Boombaland is free to play. It offers optional in-app purchases. Ads only play when you choose to watch one for a
-reward. There are no loot boxes.</p>
+reward. Every chest shows what it guarantees and the chance of everything else.</p>
 <h3>Is Boombaland out yet?</h3>
 {status_answer()}
 <h3>Who makes Boombaland?</h3>
@@ -472,16 +472,16 @@ def hero_art():
 
 
 FEATURES = [  # (image, title, text): the game in four blocks, each with a real in-game picture
-    ("shot2", "Drop. Run. BOOM!", "Blom holds up a lit bomb next to a board full of crates",
+    ("shot2", "Drop. Run. BOOM!", "Blom runs clear between crates while his blast breaks them",
      "<p>Simple touch controls: move, drop a bomb, use your skill. Kick bombs, grab power-ups and plan every blast, "
      "then get out before it goes off.</p>"),
-    ("shot6", "Levels that move", "Gusto next to a level full of conveyor belts and crates",
+    ("shot6", "Levels that move", "A level from above, full of conveyor belts and crates",
      f"<p>50 levels across {{GL}}, Castle Road and the snowy Frostwake Isles, each with its own twist: bridges, "
      "switches, towers, conveyor belts, timed gates, blizzards and avalanches. Story comics play between the chapters.</p>"),
-    ("shot7", "Castle puzzles", "Banshee pushes a block into the gap in a castle puzzle",
+    ("shot7", "Castle puzzles", "Banshee in a castle puzzle with push blocks and a gap to fill",
      "<p>On Castle Road, push blocks into the gaps to cross. Four difficulties, from Easy to Impossible, each with its "
      "own three stars on every level.</p>"),
-    ("chest-badge", "No loot boxes", "A treasure chest with a green gem",
+    ("chest-badge", "No hidden odds", "A treasure chest with a green gem",
      "<p>Every chest shows the item it guarantees, and the chance of everything else, before you open it. No mystery, "
      "no surprises.</p><p>Earn new heroes, gear, power-ups and Codex entries as you play. Equip boots, gloves and "
      "helmets, level them up and merge them at the Blacksmith.</p>"),
@@ -567,7 +567,7 @@ def home():
 blasts, break crates, grab power-ups and outsmart enemies on grid boards, with bosses and push-block puzzles along the way.</p>
 </div>
 <ul class="stats" aria-label="Boombaland in numbers">
-<li><strong>50</strong> levels</li><li><strong>6</strong> heroes</li><li><strong>4</strong> difficulties</li><li><strong>0</strong> loot boxes</li>
+<li><strong>50</strong> levels</li><li><strong>6</strong> heroes</li><li><strong>4</strong> difficulties</li><li><strong>0</strong> hidden odds</li>
 </ul>
 <div class="features">
 {features()}
@@ -739,7 +739,7 @@ solve push-block puzzles along the way. {press_status()}.</p>
 <dt>Modes</dt><dd>The {text('menu.main.play')} through {text('menu.worlds.green_lands')} and Castle Road, and the {text('menu.main.quickmatch')}: quick battles against CPU opponents. Single player.</dd>
 <dt>Heroes</dt><dd>{", ".join(hero_names())}, each with their own skill</dd>
 <dt>Languages</dt><dd>{", ".join(game_languages())}</dd>
-<dt>Chests</dt><dd>No loot boxes: every chest shows the item it guarantees and the chance of everything else</dd>
+<dt>Chests</dt><dd>No hidden odds: every chest shows the item it guarantees and the chance of everything else</dd>
 <dt>Website</dt><dd><a href="https://www.boombaland.com/">www.boombaland.com</a></dd>
 <dt>Trailer</dt><dd><a href="https://youtu.be/{TRAILER_ID}" rel="noopener">youtu.be/{TRAILER_ID}</a></dd>
 <dt>Press contact</dt><dd><a href="mailto:{MAIL}">{MAIL}</a></dd>
@@ -936,7 +936,7 @@ def llms_txt():
 - 50 levels in {text('menu.worlds.green_lands')}, on Castle Road and on the Frostwake Isles; six heroes ({", ".join(h[:-1])} and {h[-1]}), each with
   their own skill; four difficulties from Easy to Impossible. Single player, against computer-controlled enemies.
 - Bosses and special enemies: {", ".join(bosses[:-1])} and {bosses[-1]}.
-- Free to play, with optional in-app purchases. Ads only play when you choose to watch one for a reward. No loot boxes:
+- Free to play, with optional in-app purchases. Ads only play when you choose to watch one for a reward. No hidden odds:
   every chest shows the item it guarantees and the chance of everything else.
 """
     links = store_links()
